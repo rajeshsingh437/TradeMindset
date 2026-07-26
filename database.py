@@ -1,6 +1,6 @@
 import sqlite3
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 
 DB_NAME = "trading_brain.db"
 
@@ -111,6 +111,25 @@ def init_db():
     conn.commit()
     conn.close()
     print("✅ [Fresh Database Initialized]: trading_brain.db is ready for TLE v1.1.")
+
+def create_draft_trade(trade_id: str, created_by: str, symbol: str, instrument_type: str, lot_size: int, contract_multiplier: float = 1.0):
+    """Creates a fresh Draft trade following Section 1 & 2 rules."""
+    conn = get_connection()
+    cursor = conn.cursor()
+    
+    timestamp = datetime.now(timezone.utc).isoformat()
+    initial_history = json.dumps([{"status": "Draft", "timestamp": timestamp}])
+    
+    cursor.execute('''
+        INSERT OR IGNORE INTO trades (
+            trade_id, created_date, created_by, status, version, lifecycle_history,
+            symbol, instrument_type, lot_size, contract_multiplier
+        ) VALUES (?, ?, ?, 'Draft', 1, ?, ?, ?, ?, ?)
+    ''', (trade_id, timestamp, created_by, initial_history, symbol.upper(), instrument_type, lot_size, contract_multiplier))
+    
+    conn.commit()
+    conn.close()
+    print(f"✅ [Draft Created]: Trade {trade_id} created successfully.")
 
 if __name__ == "__main__":
     init_db()
