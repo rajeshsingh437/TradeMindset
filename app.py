@@ -385,16 +385,8 @@ elif page == "5. Trade Log View":
         conn.close()
     except Exception as e:
         st.error(f"Database Error: {e}")
-        #================Module6=========================
-        page = st.sidebar.radio("Select Module", [
-    "1. Draft & Readiness", 
-    "2. Lifecycle Management", 
-    "3. Broker Execution Ingest", 
-    "4. Trade Review", 
-    "5. Trade Log View",
-    "6. Performance Analytics"  # <-- ADD THIS
-])
-        # ==================== MODULE 6 ====================
+
+# ==================== MODULE 6 ====================
 elif page == "6. Performance Analytics":
     st.header("6. Performance & Trading Analytics Dashboard")
     try:
@@ -432,3 +424,57 @@ elif page == "6. Performance Analytics":
 
     except Exception as e:
         st.error(f"Analytics Error: {e}")
+
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+from risk_engine import calculate_position_risk
+from review import submit_session_review 
+app = FastAPI(title="TradeMindset API", version="1.0.0")
+
+class RiskRequest(BaseModel):
+    account_capital: float
+    base_risk_pct: float
+    win_probability: float
+    payoff_ratio: float
+    mental_state_modifier: float = 1.0
+
+class ReviewRequest(BaseModel):
+    date: str
+    execution_score: int
+    mental_state: str
+    rules_followed: bool
+
+@app.get("/")
+def read_root():
+    return {"system": "TradeMindset API", "status": "ONLINE"}
+
+@app.post("/api/risk/calculate")
+def api_calculate_risk(data: RiskRequest):
+    try:
+        result = calculate_position_risk(
+            account_capital=data.account_capital,
+            base_risk_pct=data.base_risk_pct,
+            win_probability=data.win_probability,
+            payoff_ratio=data.payoff_ratio,
+            mental_state_modifier=data.mental_state_modifier
+        )
+        return result
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.post("/api/review/submit")
+def api_submit_review(data: ReviewRequest):
+    try:
+        result = submit_session_review(
+            date=data.date,
+            execution_score=data.execution_score,
+            mental_state=data.mental_state,
+            rules_followed=data.rules_followed
+        )
+        return result
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("app:app", host="127.0.0.1", port=8000, reload=True)
