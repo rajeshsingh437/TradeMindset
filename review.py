@@ -144,10 +144,11 @@ if __name__ == "__main__":
         psychology_scores=psych,
         learning_notes=notes
     )
+    transition_trade_status(test_id, "Reviewed")
 
-    transition_trade_status(test_id, "Reviewed")from datetime import datetime
+from datetime import datetime
 
-def submit_session_review(date: str, execution_score: int, mental_state: str, rules_followed: bool) -> dict:
+def submit_session_review(date: str, execution_score: int, mental_state: str, rules_followed: bool) -> dict:    
     """
     Evaluates end-of-session discipline and performance metrics.
     execution_score should be graded from 1 to 5.
