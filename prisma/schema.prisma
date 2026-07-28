@@ -1,0 +1,65 @@
+datasource db {
+  provider = "postgresql"
+ 
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model PreMarketSession {
+  id                   String   @id @default(uuid())
+  date                 DateTime @default(now())
+  macroSentiment       String   // BULLISH | NEUTRAL | BEARISH
+  indiaVix             Float
+  regimeScore          Int
+  primaryScenarioA     String
+  secondaryScenarioB   String
+  noTradeZoneRange     String
+  dailyRiskMultiplier  Float    @default(1.0)
+  readinessPassed      Boolean  @default(false)
+  createdAt            DateTime @default(now())
+}
+
+model TradePlan {
+  id                   String   @id @default(uuid())
+  entryDate            DateTime
+  instrument           String
+  setup                String
+  direction            String   // BUY | SELL
+  outcome              String   // Winner | Loser | No trade
+  isPlannedSetup       Boolean  @default(true)
+  isSarTrade           Boolean  @default(false)
+  sarType              String?  // PRE_PLANNED_SAR | DYNAMIC_ARTICULATED_SAR
+  linkedTradeId        String?
+  screenshotUrl        String?
+  personalNotes        String?
+  
+  // Excursion Analytics
+  entryPrice           Float
+  exitPrice            Float
+  mfePrice             Float
+  maePrice             Float
+  positionSize         Int
+  executionEfficiency  Float?
+  leakageCategory      String?  // FEAR_EARLY_EXIT | GREED_GAVE_BACK | OPTIMAL
+
+  // Custom Stats & Psychology
+  gameState            String?
+  trendContext         String?
+  tradeTimeWindow      String?
+  emotionState         String?
+  executionGrade       String?
+
+  createdAt            DateTime @default(now())
+}
+
+model BehavioralLog {
+  id                   String   @id @default(uuid())
+  timestamp            DateTime @default(now())
+  psychologyScore      Int
+  sigmaLevel           Float
+  gameState            String   // A_GAME | B_GAME | C_GAME
+  tiltmeterValue       Int
+  circuitBreakerActive Boolean  @default(false)
+}
