@@ -21,4 +21,3 @@ def evaluate_readiness(checklist_items, revenge_flag, notes=""):
     details = f"Passed {checked_items} out of {total_items} checklist items."
     
     return score, approved, message, details
-
