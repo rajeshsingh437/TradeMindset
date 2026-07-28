@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TradeMindset Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 900px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1, h2 { color: #1e293b; }
+        .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        .card { background: #f8fafc; border: 1px solid #e2e8f0; padding: 15px; border-radius: 6px; text-align: center; }
+        .card h3 { margin: 0 0 10px; font-size: 14px; color: #64748b; }
+        .card p { margin: 0; font-size: 20px; font-weight: bold; color: #0f172a; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+        th { background-color: #f1f5f9; color: #475569; }
+        .positive { color: #16a34a; font-weight: bold; }
+        .negative { color: #dc2626; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>TradeMindset Dashboard</h1>
+    
+    <h2>Performance Summary</h2>
+    <div class="metrics-grid" id="metrics">
+        <div class="card"><h3>Total Trades</h3><p id="total-trades">-</p></div>
+        <div class="card"><h3>Total PnL</h3><p id="total-pnl">-</p></div>
+        <div class="card"><h3>Win Rate</h3><p id="win-rate">-</p></div>
+        <div class="card"><h3>Wins / Losses</h3><p id="win-loss">-</p></div>
+    </div>
+
+    <h2>Logged Trades</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Symbol</th>
+                <th>Strategy</th>
+                <th>Quantity</th>
+                <th>PnL</th>
+            </tr>
+        </thead>
+        <tbody id="trades-table-body">
+            <tr><td colspan="5" style="text-align: center;">Loading trades...</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    async function fetchDashboardData() {
+        try {
+            // Fetch Summary
+            const summaryRes = await fetch('http://127.0.0.1:8000/trades/summary');
+            const summary = await summaryRes.json();
+            
+            document.getElementById('total-trades').innerText = summary.total_trades;
+            
+            const pnlElement = document.getElementById('total-pnl');
+            pnlElement.innerText = `$${summary.total_pnl}`;
+            pnlElement.className = summary.total_pnl >= 0 ? 'positive' : 'negative';
+            
+            document.getElementById('win-rate').innerText = `${summary.win_rate}%`;
+            document.getElementById('win-loss').innerText = `${summary.winning_trades} / ${summary.losing_trades}`;
+
+            // Fetch Trades
+            const tradesRes = await fetch('http://127.0.0.1:8000/trades/');
+            const data = await tradesRes.json();
+            
+            const tbody = document.getElementById('trades-table-body');
+            tbody.innerHTML = '';
+            
+            if (data.trades.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">No trades logged yet.</td></tr>';
+                return;
+            }
+
+            data.trades.forEach(trade => {
+                const tr = document.createElement('tr');
+                const pnlClass = trade.pnl >= 0 ? 'positive' : 'negative';
+                tr.innerHTML = `
+                    <td>${trade.id}</td>
+                    <td><strong>${trade.symbol}</strong></td>
+                    <td>${trade.strategy}</td>
+                    <td>${trade.quantity}</td>
+                    <td class="${pnlClass}">$${trade.pnl}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        } catch (error) {
+            console.error('Error fetching dashboard data:', error);
+        }
+    }
+
+    fetchDashboardData();
+</script>
+
+</body>
+</html>
