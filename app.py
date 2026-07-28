@@ -389,6 +389,7 @@ elif page == "5. Trade Log View":
 # ==================== MODULE 6 ====================
 elif page == "6. Performance Analytics":
     st.header("6. Performance & Trading Analytics Dashboard")
+
     try:
         ensure_db_schema()
         conn = get_connection()
