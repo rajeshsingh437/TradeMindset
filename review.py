@@ -145,4 +145,35 @@ if __name__ == "__main__":
         learning_notes=notes
     )
 
-    transition_trade_status(test_id, "Reviewed")
+    transition_trade_status(test_id, "Reviewed")from datetime import datetime
+
+def submit_session_review(date: str, execution_score: int, mental_state: str, rules_followed: bool) -> dict:
+    """
+    Evaluates end-of-session discipline and performance metrics.
+    execution_score should be graded from 1 to 5.
+    """
+    review = {
+        "date": date,
+        "status": "LOGGED",
+        "warnings": [],
+        "action": "REVIEW COMPLETE - GOOD DISCIPLINE"
+    }
+    
+    if not rules_followed:
+        review["warnings"].append("Rules were breached during the session.")
+        review["action"] = "MANDATORY REST / JOURNAL REVIEW REQUIRED"
+        
+    if execution_score < 3:
+        review["warnings"].append("Low execution quality score.")
+        review["action"] = "REDUCE SIZE TOMORROW / FOCUS ON PROCESS"
+        
+    return review
+
+if __name__ == "__main__":
+    summary = submit_session_review(
+        date=datetime.now().strftime("%Y-%m-%d"),
+        execution_score=4,
+        mental_state="Calm and Focused",
+        rules_followed=True
+    )
+    print(summary)
